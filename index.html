@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Calculadora Energética - ODS 7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuraciones de fuente y color general */
+        :root {
+            --color-primary: #10B981; /* Esmeralda de Tailwind */
+            --color-secondary: #3B82F6; /* Azul de Tailwind */
+            --color-bg: #F9FAFB; /* Fondo claro */
+        } /* <--- ¡Faltaba este en la imagen! */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+        } /* <--- ¡Faltaba este en la imagen! */
+
+        /* Estilo para el contenedor principal centrado */
+        .container-app {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        } /* <--- ¡Faltaba este en la imagen! */
+
+        /* Estilos de la tarjeta de entrada/resultado */
+        .card {
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            /* Estas reglas no se veían completamente en la imagen, pero se asumen correctas: */
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease-in-out;
+        } /* <--- ¡Faltaba este en la imagen! */
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            color: #4B5563;
+        }
+
+        /* Botón de acción principal */
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: background-color 0.3s;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary:hover {
+            background-color: #059669; /* Tono más oscuro de verde */
+        }
+
+        /* Contenedor para el Árbol BST/Grafo visual */
+        #bst-visualization {
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1rem 0;
+            overflow-x: auto;
+            border: 1px dashed #D1D5DB;
+            border-radius: 1rem;
+            background-color: #F3F4F6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-app">
+                <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-gray-800">🔌 Eco-Calculadora Energética 🌿</h1>
+            <p class="text-lg text-gray-500 mt-2">Diagnostica tu consumo para el ODS 7 (Energía Asequible y No Contaminante)</p>
+        </header>
+
+                <div class="card bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8">
+            <h2 class="font-bold text-yellow-800 text-lg mb-1">💡 Mitos del Consumo Oculto</h2>
+            <p class="text-yellow-700 text-sm">
+                Es cierto: muchos cargadores modernos (de teléfonos, etc.) están diseñados para consumir <span class="font-bold">muy poca o ninguna energía</span> cuando no están conectados al dispositivo. Sin embargo, hay aparatos en *stand-by* (TVs, decodificadores, consolas) que sí lo hacen. Aquí nos enfocamos en el consumo <span class="font-bold">activo</span>, que es el mayor impacto.
+            </p>
+        </div>
+        
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+                        <div class="lg:col-span-1 card">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">Añadir Aparato Eléctrico</h2>
+                <form id="device-form" class="space-y-4">
+                    
+                                        <div class="input-group">
+                        <label for="common-device">Aparato Común:</label>
+                        <select id="common-device" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                                    </select>
+                    </div>
+
+                                        <div class="input-group">
+                        <label for="power-w">Potencia (Watts - W):</label>
+                        <input type="number" id="power-w" required min="1" value="100" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                                        <div class="input-group">
+                        <label for="hours-day">Horas de Uso al Día:</label>
+                                                <input type="number" id="hours-day" required min="0" max="24" step="any" value="2" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                                        <div class="input-group">
+                        <label for="days-week">Días de Uso a la Semana:</label>
+                        <input type="number" id="days-week" required min="1" max="7" value="5" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary mt-6">Agregar y Calcular</button>
+                </form>
+            </div>
+            
+                        <div class="lg:col-span-2 space-y-8">
+                
+                                <div class="card bg-blue-50 border-l-4 border-blue-400">
+                    <h2 class="text-2xl font-bold mb-4 text-blue-800">Resumen de Consumo Mensual</h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3 bg-white rounded-lg shadow">
+                            <p class="text-gray-500 text-sm">Consumo Total Estimado (kWh/mes):</p>
+                            <p id="total-kwh" class="text-3xl font-extrabold text-blue-600">0.00</p>
+                        </div>
+                        <div class="p-3 bg-white rounded-lg shadow">
+                            <p class="text-gray-500 text-sm">Costo Estimado Mensual (COP/mes):</p>
+                            <p id="total-cost" class="text-3xl font-extrabold text-blue-600">$0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                                <div class="card bg-green-50 border-l-4 border-green-400">
+                    <h2 class="text-2xl font-bold mb-4 text-green-800">Diagnóstico y Recomendaciones</h2>
+                    <p id="recommendation-text" class="text-green-700 leading-relaxed">
+                        Agrega al menos un aparato para obtener un diagnóstico personalizado sobre tu consumo y consejos de ahorro.
+                    </p>
+                </div>
+                
+            </div>
+        </div>
+
+                <div class="card mt-8">
+            <h2 class="text-2xl font-bold mb-4 text-gray-700">Árbol de Consumo (Dispositivos Registrados)</h2>
+            <p class="text-sm text-gray-500 mb-4">
+                Esta sección visualiza los aparatos registrados, ordenados por su consumo anual, usando la estructura de datos de un **Árbol Binario de Búsqueda (BST)**.
+                El nodo <span class="font-bold text-red-500">rojo</span> es el de mayor consumo (el nodo más a la derecha), y los nodos <span class="font-bold text-gray-500">grises</span> son menores.
+            </p>
+
+                        <div id="bst-visualization" class="text-xs p-4 bg-gray-50 overflow-x-auto">
+                                <p class="text-center text-gray-400">El árbol se mostrará aquí al agregar dispositivos.</p>
+            </div>
+
+                        <h3 class="text-xl font-semibold mt-6 mb-3 text-gray-700">Detalle de Aparatos Registrados:</h3>
+            <ul id="device-list" class="space-y-2">
+                <li class="text-gray-500 italic">No hay aparatos registrados.</li>
+            </ul>
+        </div>
+
+    </div>
+
+        <script>
+        // =================================================================
+        // SECCIÓN DE ESTRUCTURA DE DATOS: ÁRBOL BINARIO DE BÚSQUEDA (BST)
+        // Implementación de la estructura de árbol para organizar los datos
+        // =================================================================
+
+        /**
+         * Clase que representa un Nodo en el BST.
+         * Cada nodo almacena un aparato y su consumo anual (que es la clave para la organización del árbol).
+         */
+        class Node {
+            constructor(device) {
+                this.device = device;
+                this.consumptionKey = device.kwh_annual; // Clave para el BST: Consumo Anual
+                this.left = null;
+                this.right = null;
+            }
+        }
+
+        /**
+         * Clase que implementa el Árbol Binario de Búsqueda.
+         * Organiza los aparatos basándose en su consumo anual (kWh).
+         */
+        class ConsumptionBST {
+            constructor() {
+                this.root = null;
+                this.devices = []; // Lista plana para cálculo y detalles
+            }
+
+            /**
+             * Inserta un nuevo dispositivo en el árbol.
+             * @param {Object} device - El objeto dispositivo con la propiedad kwh_annual.
+             */
+            insert(device) {
+                const newNode = new Node(device);
+                this.devices.push(device); // Agregamos a la lista plana
+
+                if (this.root === null) {
+                    this.root = newNode;
+                } else {
+                    this._insertNode(this.root, newNode);
+                }
+            }
+
+            /**
+             * Función auxiliar recursiva para insertar el nodo.
+             * Organiza el árbol de menor a mayor consumo (izq < raíz < der).
+             */
+            _insertNode(node, newNode) {
+                // Si el consumo es menor, va a la izquierda
+                if (newNode.consumptionKey < node.consumptionKey) {
+                    if (node.left === null) {
+                        node.left = newNode;
+                    } else {
+                        this._insertNode(node.left, newNode);
+                    }
+                } 
+                // Si el consumo es mayor o igual, va a la derecha (manejo de duplicados)
+                else { 
+                    if (node.right === null) {
+                        node.right = newNode;
+                    } else {
+                        this._insertNode(node.right, newNode);
+                    }
+                }
+            }
+
+            /**
+             * Recorre el árbol Inorder (Izquierda, Raíz, Derecha) para obtener una lista ordenada
+             * de los dispositivos por consumo (de menor a mayor).
+             * @returns {Array} Lista de dispositivos ordenada por consumo anual.
+             */
+            inOrderTraversal() {
+                const result = [];
+                this._inOrder(this.root, result);
+                return result;
+            }
+
+            _inOrder(node, result) {
+                if (node !== null) {
+                    this._inOrder(node.left, result);
+                    result.push(node.device);
+                    this._inOrder(node.right, result);
+                }
+            }
+
+            /**
+             * Calcula el consumo total mensual (kWh/mes) de todos los dispositivos.
+             * @returns {number} Consumo total en kWh/mes.
+             */
+            calculateTotalMonthlyKwh() {
+                // El cálculo se hace más fácil usando la lista plana 'this.devices'
+                // para evitar recorrer el árbol completo solo por la suma.
+                const daysInMonth = 30.4375; // Promedio de días al mes (365.25 / 12)
+                
+                const totalKwhDaily = this.devices.reduce((sum, device) => sum + device.kwh_daily, 0);
+                return totalKwhDaily * daysInMonth;
+            }
+
+            /**
+             * Encuentra el dispositivo con el mayor consumo (el nodo más a la derecha).
+             * @returns {Object|null} El dispositivo con mayor consumo.
+             */
+            findMaxConsumption() {
+                if (this.root === null) return null;
+                let current = this.root;
+                while (current.right !== null) {
+                    current = current.right;
+                }
+                return current.device;
+            }
+        }
+        
+        // =================================================================
+        // SECCIÓN DE DATOS Y CONSTANTES
+        // Contiene la información de consumo de aparatos comunes y tarifas
+        // =================================================================
+
+        // Tarifa de ejemplo para Colombia (COP por kWh). Esto puede variar mucho.
+        const PRICE_PER_KWH_COP = 650; 
+        
+        // Aparatos comunes con su potencia promedio (Watts).
+        const COMMON_DEVICES = [
+            { name: "Televisor (50' LED)", power: 100 },
+            { name: "Nevera / Refrigerador", power: 150, note: "Consumo diario constante. Usar 24h/día" },
+            { name: "Computador Portátil", power: 50 },
+            { name: "Computador de Escritorio + Monitor", power: 250 },
+            { name: "Bombillo LED (9W)", power: 9 },
+            { name: "Secador de Cabello", power: 1500 },
+            { name: "Lavadora (Ciclo de uso)", power: 500 },
+            { name: "Consola de Videojuegos (Activa)", power: 150 },
+            { name: "Horno Microondas (Minuto de uso)", power: 1000 },
+            { name: "Ventilador (Pequeño)", power: 60 },
+            { name: "Aire Acondicionado (12000 BTU)", power: 1500 }
+        ];
+
+        // =================================================================
+        // SECCIÓN DE LÓGICA DE CÁLCULO Y MANIPULACIÓN DEL DOM
+        // Funciones para calcular el consumo y actualizar la interfaz de usuario
+        // =================================================================
+
+        const bst = new ConsumptionBST();
+
+        // 1. Inicialización de la lista de aparatos comunes en el <select>
+        document.addEventListener('DOMContentLoaded', () => {
+            const select = document.getElementById('common-device');
+            COMMON_DEVICES.forEach(device => {
+                const option = document.createElement('option');
+                option.value = `${device.name}|${device.power}`;
+                option.textContent = `${device.name} (${device.power} W)`;
+                select.appendChild(option);
+            });
+
+            // Listener para actualizar la potencia al seleccionar un aparato
+            select.addEventListener('change', (e) => {
+                const [name, power] = e.target.value.split('|');
+                document.getElementById('power-w').value = power;
+            });
+            
+            // Simulación de carga inicial para demostración
+            addDeviceToBST('Televisor (50\' LED)', 100, 4, 7);
+            addDeviceToBST('Nevera / Refrigerador', 150, 24, 7);
+            addDeviceToBST('Bombillo LED (9W)', 9, 8, 7);
+            updateUI();
+        });
+
+
+        /**
+         * Calcula el consumo y agrega un dispositivo al BST.
+         * @param {string} name - Nombre del aparato.
+         * @param {number} power - Potencia en Watts (W).
+         * @param {number} hoursPerDay - Horas de uso al día.
+         * @param {number} daysPerWeek - Días de uso a la semana.
+         */
+        function addDeviceToBST(name, power, hoursPerDay, daysPerWeek) {
+            // Conversión de W a kW
+            const powerKw = power / 1000; 
+
+            // Cálculo de uso diario promedio (horas/día * días/semana / 7 días)
+            const hoursPerDayAvg = (hoursPerDay * daysPerWeek) / 7;
+
+            // 1. Cálculo de Consumo Diario (kWh/día)
+            const kwh_daily = powerKw * hoursPerDayAvg;
+
+            // 2. Cálculo de Consumo Anual (kWh/año) - Clave del BST
+            const kwh_annual = kwh_daily * 365.25;
+
+            // 3. Cálculo de Consumo Mensual
+            const kwh_monthly = kwh_daily * (365.25 / 12);
+
+            const device = {
+                id: Date.now() + Math.random(), // ID único
+                name: name,
+                power: power,
+                hours_day: hoursPerDay,
+                days_week: daysPerWeek,
+                kwh_daily: kwh_daily,
+                kwh_monthly: kwh_monthly,
+                kwh_annual: kwh_annual // Clave para el BST
+            };
+
+            // Insertar en la estructura de datos
+            bst.insert(device); 
+        }
+
+        // 2. Manejo del formulario para agregar un nuevo aparato
+        document.getElementById('device-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const select = document.getElementById('common-device');
+            const selectedText = select.options[select.selectedIndex].text;
+            
+            // Usamos parseFloat y chequeamos por NaN y valores no válidos
+            const powerW = parseFloat(document.getElementById('power-w').value);
+            const hoursDay = parseFloat(document.getElementById('hours-day').value);
+            const daysWeek = parseFloat(document.getElementById('days-week').value);
+
+            // Validación de entradas (La potencia y días a la semana deben ser > 0. Las horas pueden ser >= 0).
+            if (isNaN(powerW) || powerW <= 0) {
+                showMessage("Error de Datos", "La Potencia (Watts) debe ser un número válido mayor a cero.", 'bg-red-500');
+                return;
+            }
+            if (isNaN(hoursDay) || hoursDay < 0 || hoursDay > 24) {
+                showMessage("Error de Datos", "Las Horas de Uso deben ser un número válido entre 0 y 24.", 'bg-red-500');
+                return;
+            }
+            if (isNaN(daysWeek) || daysWeek <= 0 || daysWeek > 7) {
+                showMessage("Error de Datos", "Los Días de Uso deben ser un número válido entre 1 y 7.", 'bg-red-500');
+                return;
+            }
+            
+            addDeviceToBST(selectedText.split(' (')[0], powerW, hoursDay, daysWeek);
+            updateUI();
+        });
+
+        // 3. Función principal para actualizar toda la Interfaz de Usuario
+        function updateUI() {
+            // --- Cálculo de Totales ---
+            const totalMonthlyKwh = bst.calculateTotalMonthlyKwh();
+            const totalMonthlyCost = totalMonthlyKwh * PRICE_PER_KWH_COP;
+            
+            // --- Actualizar Totales en la UI ---
+            document.getElementById('total-kwh').textContent = totalMonthlyKwh.toFixed(2);
+            document.getElementById('total-cost').textContent = formatCurrency(totalMonthlyCost);
+
+            // --- Generar Diagnóstico y Consejos Personalizados ---
+            generateRecommendations(totalMonthlyKwh);
+
+            // --- Visualizar el BST (Árbol de Consumo) ---
+            renderBSTVisualization(bst.root);
+
+            // --- Actualizar Lista Detallada de Aparatos ---
+            renderDeviceList();
+        }
+
+        /**
+         * Genera un diagnóstico basado en el consumo total.
+         * @param {number} kwh - Consumo total mensual en kWh.
+         */
+        function generateRecommendations(kwh) {
+            const recommendationEl = document.getElementById('recommendation-text');
+            const maxDevice = bst.findMaxConsumption();
+            
+            let message = "";
+            let savingsTarget = 0;
+            
+            if (bst.devices.length === 0) {
+                 message = "Agrega al menos un aparato para obtener un diagnóstico personalizado sobre tu consumo.";
+            } else if (kwh < 100) {
+                message = "¡Felicidades! Tienes un consumo muy bajo, lo cual es excelente. Tu hogar es un ejemplo de eficiencia energética. Sigue con estas prácticas.";
+                savingsTarget = 80;
+            } else if (kwh >= 100 && kwh < 200) {
+                message = "Tu consumo es moderado. Tienes un buen punto de partida. Si buscas ahorrar, enfócate en el uso de tu ";
+                savingsTarget = 150;
+            } else {
+                message = "Tu consumo es elevado. Hay una gran oportunidad de ahorro. El aparato que más contribuye es tu ";
+                savingsTarget = 180;
+            }
+
+            // Consejos genéricos
+            let advice = `
+                <ul class="list-disc ml-5 mt-3 space-y-2">
+                    <li><span class="font-bold">Meta de Ahorro:</span> Intenta reducir tu consumo a menos de ${savingsTarget.toFixed(0)} kWh/mes.</li>
+                    <li><span class="font-bold">Aprovecha la luz natural:</span> Reduce las horas de uso de bombillos.</li>
+                    <li><span class="font-bold">Desconecta el stand-by real:</span> Aparatos como TVs y consolas sí consumen. Usa regletas con interruptor.</li>
+                    <li><span class="font-bold">Revisa el refrigerador:</span> Asegúrate de que los empaques de las puertas sellen bien, ya que es el mayor consumidor constante.</li>
+                </ul>
+            `;
+            
+            if (maxDevice) {
+                message += `<span class="font-bold text-red-600">${maxDevice.name}</span>. Este dispositivo representa el consumo más alto, con un estimado de ${(maxDevice.kwh_monthly).toFixed(2)} kWh/mes.`;
+            }
+            
+            recommendationEl.innerHTML = message + advice;
+        }
+
+
+        /**
+         * Renderiza la visualización del Árbol BST.
+         * Muestra una representación textual/jerárquica de la estructura.
+         * @param {Node|null} node - La raíz del árbol o sub-árbol.
+         */
+        function renderBSTVisualization(node) {
+            const container = document.getElementById('bst-visualization');
+            container.innerHTML = '';
+            
+            if (!node) {
+                container.innerHTML = '<p class="text-center text-gray-400">El árbol se mostrará aquí al agregar dispositivos.</p>';
+                return;
+            }
+
+            // Función recursiva para crear la estructura visual del nodo
+            function createNodeElement(n, level = 0) {
+                if (!n) return '';
+                
+                // Determinamos el color: Rojo para los nodos "altos en consumo" (rama derecha)
+                const isMax = n.device === bst.findMaxConsumption();
+                const colorClass = isMax ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-800';
+                
+                // Nodo actual
+                let html = `
+                    <div class="flex flex-col items-center">
+                        <div class="py-1 px-3 rounded-full text-xs font-semibold ${colorClass} shadow-md whitespace-nowrap" 
+                            title="Consumo Anual: ${n.consumptionKey.toFixed(2)} kWh">
+                            ${n.device.name}
+                        </div>
+                        <div class="flex mt-2 space-x-4">
+                `;
+                
+                // Hijo izquierdo
+                if (n.left) {
+                    html += `
+                        <div class="flex flex-col items-center relative pr-4">
+                            <span class="absolute top-0 left-1/2 w-0.5 h-3 bg-gray-400 transform -translate-x-1/2"></span>
+                            <div class="mt-3">
+                                ${createNodeElement(n.left, level + 1)}
+                            </div>
+                        </div>
+                    `;
+                } else if (n.right) {
+                    // Placeholder vacío para alinear el derecho si solo existe el derecho
+                    html += `<div class="w-[50px]"></div>`; 
+                }
+
+                // Hijo derecho
+                if (n.right) {
+                    html += `
+                        <div class="flex flex-col items-center relative pl-4">
+                            <span class="absolute top-0 left-1/2 w-0.5 h-3 bg-gray-400 transform -translate-x-1/2"></span>
+                            <div class="mt-3">
+                                ${createNodeElement(n.right, level + 1)}
+                            </div>
+                        </div>
+                    `;
+                } else if (n.left) {
+                    // Placeholder vacío para alinear el izquierdo si solo existe el izquierdo
+                     html += `<div class="w-[50px]"></div>`; 
+                }
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+                
+                return html;
+            }
+            
+            // Renderizamos la visualización (simple, jerárquica)
+            container.innerHTML = createNodeElement(node);
+        }
+        
+        /**
+         * Renderiza la lista detallada de aparatos.
+         */
+        function renderDeviceList() {
+            const listEl = document.getElementById('device-list');
+            listEl.innerHTML = '';
+
+            // Usamos el recorrido InOrder para obtener la lista ordenada por consumo (de menor a mayor)
+            const sortedDevices = bst.inOrderTraversal().reverse(); // Invertimos para mostrar de Mayor a Menor
+
+            if (sortedDevices.length === 0) {
+                 listEl.innerHTML = '<li class="text-gray-500 italic">No hay aparatos registrados.</li>';
+                 return;
+            }
+            
+            sortedDevices.forEach(device => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center p-3 bg-white rounded-lg shadow-sm hover:shadow-md transition';
+                
+                // Mostrar horas con hasta 2 decimales para la precisión añadida
+                const hoursDisplay = parseFloat(device.hours_day).toFixed(2).replace(/\.00$/, ''); 
+                
+                li.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="font-semibold text-gray-700">${device.name} 
+                            <span class="text-xs text-gray-400">(${device.power} W)</span>
+                        </span>
+                        <span class="text-xs text-gray-500">Uso: ${hoursDisplay}h/día, ${device.days_week} días/sem</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-sm text-green-600">${device.kwh_monthly.toFixed(2)} kWh/mes</span>
+                        <button onclick="removeDevice(${device.id})" class="ml-3 text-red-400 hover:text-red-600 transition text-lg" aria-label="Eliminar dispositivo">
+                            &times;
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+        
+        /**
+         * Función para eliminar un dispositivo del BST (Simplificada: reconstrucción total).
+         * Dado que la eliminación de nodos en un BST puede ser compleja y no es el foco del proyecto,
+         * simplificamos el proceso vaciando y volviendo a insertar los nodos restantes.
+         * @param {number} id - ID único del dispositivo a eliminar.
+         */
+        function removeDevice(id) {
+            // 1. Encontramos la lista de dispositivos excluyendo el que se quiere eliminar
+            const devicesToKeep = bst.devices.filter(d => d.id !== id);
+
+            // 2. Reiniciamos el BST y la lista plana
+            bst.root = null;
+            bst.devices = [];
+            
+            // 3. Volvemos a insertar los dispositivos restantes
+            devicesToKeep.forEach(device => {
+                // Reinsertamos usando el mismo objeto, solo necesitamos llamar a insert.
+                // Creamos una copia simple para evitar problemas de referencia en el re-insertado
+                bst.insert({ ...device }); 
+            });
+
+            // 4. Actualizamos la UI
+            updateUI();
+        }
+
+        // --- Funciones de Utilidad ---
+        
+        /**
+         * Formatea un número a moneda colombiana (COP) para el ejemplo.
+         * @param {number} amount - Cantidad numérica.
+         * @returns {string} Cantidad formateada.
+         */
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        /**
+         * Muestra un mensaje temporal en la interfaz (reemplaza alert()).
+         * @param {string} title - Título del mensaje.
+         * @param {string} message - Contenido del mensaje.
+         * @param {string} bgColorClass - Clase de color de fondo de Tailwind.
+         */
+        function showMessage(title, message, bgColorClass = 'bg-blue-500') {
+            const existing = document.getElementById('custom-message-box');
+            if (existing) existing.remove();
+
+            const messageBox = document.createElement('div');
+            messageBox.id = 'custom-message-box';
+            messageBox.className = `fixed top-5 right-5 z-50 p-4 rounded-lg shadow-xl text-white ${bgColorClass} transition-opacity duration-300 ease-in-out`;
+            messageBox.innerHTML = `<h4 class="font-bold">${title}</h4><p class="text-sm">${message}</p>`;
+            document.body.appendChild(messageBox);
+
+            setTimeout(() => {
+                messageBox.style.opacity = '0';
+                setTimeout(() => messageBox.remove(), 300);
+            }, 5000);
+        }
+
+    </script>
+</body>
+</html>
